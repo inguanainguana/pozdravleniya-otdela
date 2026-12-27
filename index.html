@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>С Новым годом! Поздравления от нашего отдела</title>
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <style>
+    :root {
+      /* Фон по второму референсу: мягкий персиково-кремовый -> ледяной сиренево-голубой */
+      --bg-peach: #f3dfd3;
+      --bg-mist: #e4dfec;
+      --bg-ice: #cfd7f0;
+
+      /* Акценты: глубокая ель + новогодний красный + кремовая бумага */
+      --pine: #0f4c31;
+      --pine-soft: #2e5d48;
+      --red-deep: #7f0000;
+      --red-main: #a30b0b;
+      --red-bright: #c81d1d;
+      --cream: #f7ead1;
+      --paper: #fffdf9;
+      --gold: #d9a441;
+      --text-main: #2b1a18;
+      --text-muted: #5d5663;
+
+      --shadow-card: 0 12px 26px rgba(34, 28, 56, 0.16);
+      --shadow-modal: 0 22px 54px rgba(24, 16, 40, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Georgia", "Times New Roman", serif;
+      color: var(--text-main);
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 244, 232, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(190, 206, 245, 0.7) 0%, transparent 48%),
+        linear-gradient(135deg, var(--bg-peach) 0%, var(--bg-mist) 52%, var(--bg-ice) 100%);
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Холст для плавного снега */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 56px;
+      transition: opacity 0.3s ease;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    body.is-focus-mode header {
+      opacity: 0;
+      transform: translate3d(0, -14px, 0);
+      pointer-events: none;
+    }
+
+    header h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 700;
+      color: var(--pine);
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(14px, 2.4vw, 16px);
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+
+    .demo-bar {
+      margin-top: 14px;
+      display: none;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    body.is-demo .demo-bar {
+      display: flex;
+    }
+
+    .demo-reset-btn {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 76, 49, 0.28);
+      background: rgba(255, 253, 249, 0.85);
+      color: var(--pine);
+      cursor: pointer;
+    }
+
+    /* Сетка плавающих конвертов */
+    .envelopes-stage {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 30px 22px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    @keyframes floatEnvelope {
+      0%   { transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)); }
+      50%  { transform: translate3d(0, -9px, 0) rotate(calc(var(--tilt, 0deg) * -0.7)); }
+      100% { transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)); }
+    }
+
+    .envelope-wrap {
+      width: 100%;
+      max-width: 245px;
+      will-change: transform, opacity;
+      animation: floatEnvelope var(--dur, 5.8s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    body.is-focus-mode .envelope-wrap:not(.is-launching) {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.9);
+      pointer-events: none;
+    }
+
+    /* Конверт */
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      perspective: 900px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(165deg, var(--red-main), var(--red-deep));
+      border-radius: 10px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255, 240, 215, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px 12px;
+      text-align: center;
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope:hover .envelope-body {
+      transform: translate3d(0, -4px, 0) scale(1.03);
+    }
+
+    /* Выезжающий из конверта лист (виден во время анимации открытия) */
+    .envelope-slip {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 14px;
+      height: 118px;
+      background: var(--paper);
+      border-radius: 6px;
+      border: 1px solid #ead8be;
+      z-index: 1;
+      transform: translate3d(0, 28px, 0);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, opacity 0.25s ease 0.16s;
+    }
+
+    /* Клапан конверта с узорчатой подкладкой */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 84px;
+      background: repeating-linear-gradient(
+        45deg,
+        var(--red-bright) 0 10px,
+        var(--cream) 10px 16px,
+        var(--red-deep) 16px 26px,
+        var(--cream) 26px 32px
+      );
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 3px solid var(--cream);
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      z-index: 3;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-flap::before {
+      content: "";
+      position: absolute;
+      inset: 0 4px 6px 4px;
+      background: linear-gradient(180deg, #b51212 0%, var(--red-main) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    .seal {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f8e2a6, var(--gold) 65%, #9f6d1b);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red-deep);
+      font-size: 17px;
+      z-index: 4;
+      transition: opacity 0.2s ease, transform 0.25s ease;
+    }
+
+    .envelope-label {
+      position: relative;
+      z-index: 4;
+      color: #fff6e6;
+      margin-top: 18px;
+    }
+
+    .envelope-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .envelope-role {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11.5px;
+      color: #f4d8be;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Анимация нажатия -> сдвиг -> открытие клапана -> выезд письма */
+    .envelope-wrap.is-launching {
+      animation: none;
+      z-index: 20;
+      transform: translate3d(0, -14px, 0) scale(1.06);
+    }
+
+    .envelope-wrap.is-launching .envelope-flap {
+      transform: rotateX(165deg);
+    }
+
+    .envelope-wrap.is-launching .seal {
+      opacity: 0;
+      transform: translate3d(-50%, -12px, 0) scale(0.7);
+    }
+
+    .envelope-wrap.is-launching .envelope-slip {
+      transform: translate3d(0, -56px, 0);
+      opacity: 1;
+    }
+
+    /* Блокировка остальных конвертов после выбора */
+    .envelope-wrap.is-locked {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .envelope-wrap.is-selected .envelope-body::after {
+      content: "Ваш конверт";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fff6e6;
+      color: var(--red-deep);
+    }
+
+    /* Полноэкранное / адаптивное окно письма */
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: rgba(24, 28, 46, 0.56);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .letter-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-paper {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--paper);
+      color: var(--text-main);
+      border-radius: 14px;
+      box-shadow: var(--shadow-modal);
+      transform: translate3d(0, 72px, 0) scale(0.94);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      padding-bottom: 24px;
+    }
+
+    .letter-overlay.is-open .letter-paper {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    .letter-top-border {
+      height: 54px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--red-main) 0 18px,
+        var(--red-deep) 18px 36px,
+        var(--cream) 36px 42px,
+        var(--red-bright) 42px 58px
+      );
+      clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+    }
+
+    .close-btn {
+      position: sticky;
+      top: 12px;
+      float: right;
+      margin: -42px 12px 0 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--cream);
+      background: var(--red-deep);
+      color: #fff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .letter-inner {
+      padding: 14px clamp(18px, 4vw, 34px) 12px;
+    }
+
+    .letter-greeting-title {
+      text-align: center;
+      font-size: clamp(22px, 4.5vw, 30px);
+      color: var(--pine);
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+
+    .letter-author {
+      text-align: center;
+      margin-bottom: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .letter-author-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .letter-author-role {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .letter-photo-frame {
+      margin: 0 auto 20px;
+      max-width: 420px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #ead8be;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .letter-photo-frame img {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .letter-body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(15px, 2.5vw, 16.5px);
+      line-height: 30px;
+      color: var(--text-main);
+      white-space: pre-line;
+      padding: 8px 10px 12px;
+      border-top: 1px dashed rgba(163, 11, 11, 0.24);
+      border-bottom: 1px dashed rgba(163, 11, 11, 0.24);
+    }
+
+    .letter-trees {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 14px 26px 0;
+      pointer-events: none;
+    }
+
+    .tree-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .back-btn-wrap {
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .back-btn {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--pine-soft), var(--pine));
+      color: #fff8eb;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 26px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* На маленьких экранах письмо занимает весь экран комфортно */
+    @media (max-width: 600px) {
+      .letter-overlay {
+        padding: 0;
+      }
+      .letter-paper {
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+      }
+      .envelopes-stage {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 12px;
+      }
+      .envelope {
+        height: 138px;
+      }
+      .envelope-flap {
+        height: 72px;
+      }
+      .seal {
+        top: 46px;
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .envelope-wrap {
+        animation: none;
+      }
+      .envelope-flap,
+      .envelope-slip,
+      .letter-paper {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="page-wrap">
+    <header>
+      <h1>С Новым годом!</h1>
+      <p>Выберите один конверт — он откроется, из него выйдет письмо с поздравлением от сотрудника нашего отдела.</p>
+      <div class="demo-bar">
+        <button class="demo-reset-btn" id="resetChoiceBtn" type="button">Сбросить выбор (только для теста)</button>
+      </div>
+    </header>
+
+    <main id="envelopesStage" class="envelopes-stage"></main>
+  </div>
+
+  <div id="letterOverlay" class="letter-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <article class="letter-paper">
+      <div class="letter-top-border"></div>
+      <button class="close-btn" id="closeLetterBtn" type="button" aria-label="Закрыть письмо">&times;</button>
+
+      <div class="letter-inner">
+        <div class="letter-greeting-title">С Новым годом!</div>
+
+        <div class="letter-author">
+          <div class="letter-author-name" id="modalName"></div>
+          <div class="letter-author-role" id="modalRole"></div>
+        </div>
+
+        <div class="letter-photo-frame" id="modalPhotoWrap">
+          <img id="modalPhoto" src="" alt="Фотография или открытка сотрудника" loading="lazy" decoding="async" />
+        </div>
+
+        <div class="letter-body" id="modalText"></div>
+      </div>
+
+      <div class="letter-trees" aria-hidden="true">
+        <div class="tree-group">
+          <svg width="54" height="70" viewBox="0 0 60 76">
+            <rect x="26" y="60" width="8" height="14" fill="#d9c3a5"/>
+            <polygon points="30,4 6,62 54,62" fill="#0f4c31"/>
+            <path d="M22,22 L38,22 M17,36 L43,36 M12,50 L48,50" stroke="#f7ead1" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <svg width="34" height="46" viewBox="0 0 40 54">
+            <rect x="17" y="42" width="6" height="10" fill="#d9c3a5"/>
+            <polygon points="20,4 4,44 36,44" fill="#a30b0b"/>
+            <circle cx="20" cy="20" r="2.2" fill="#f7ead1"/>
+            <circle cx="14" cy="34" r="2.2" fill="#f7ead1"/>
+            <circle cx="26" cy="32" r="2.2" fill="#f7ead1"/>
+          </svg>
+        </div>
+        <svg width="48" height="64" viewBox="0 0 54 70">
+          <rect x="23" y="54" width="8" height="14" fill="#d9c3a5"/>
+          <polygon points="27,4 5,56 49,56" fill="#0f4c31"/>
+          <path d="M18,22 L36,22 M13,36 L41,36 M9,48 L45,48" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="back-btn-wrap">
+        <button class="back-btn" id="backToEnvelopesBtn" type="button">Вернуться к конвертам</button>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. СПИСОК ПОЗДРАВЛЕНИЙ — МЕНЯЙТЕ ТОЛЬКО ЭТОТ МАССИВ
+    // =========================================================================
+    const GREETINGS = [
+      {
+        name: "Анна Петрова",
+        role: "Специалист отдела",
+        image: "images/default.jpg",
+        text: "Дорогие друзья!\nПусть Новый год принесёт тепло в каждый дом, вдохновение для новых дел и много поводов для искренних улыбок. Спасибо, что вы с нами!"
+      },
+      {
+        name: "Иван Смирнов",
+        role: "Ведущий методист",
+        image: "images/ivan.jpg",
+        text: "С наступающим Новым годом! Желаю крепкого здоровья, уютных зимних вечеров и исполнения самых заветных желаний."
+      },
+      {
+        name: "Мария Соколова",
+        role: "Пресс-служба",
+        image: "",
+        text: "Пусть каждый день нового года будет похож на маленькое чудо, а рядом всегда будут те, кто поддерживает и согревает!"
+      },
+      {
+        name: "Дмитрий Волков",
+        role: "Координатор проектов",
+        image: "images/dmitry.jpg",
+        text: "Желаю ярких событий, смелых идей и лёгкого воплощения всех планов. С праздником вас и ваших близких!"
+      }
+    ];
+
+    // true — на время показа руководительнице можно переоткрывать разные конверты
+    // false — жёсткий режим: один пользователь открывает только один конверт
+    const DEMO_ALLOW_SWITCH = true;
+    const STORAGE_KEY = "ny_department_opened_envelope_v1";
+    // =========================================================================
+
+    if (DEMO_ALLOW_SWITCH) {
+      document.body.classList.add("is-demo");
+    }
+
+    const hasBridge = Boolean(window.vkBridge && typeof window.vkBridge.send === "function");
+    if (hasBridge) {
+      window.vkBridge.send("VKWebAppInit").catch(() => {});
+    }
+
+    // Плавный снегопад на canvas
+    (function initSnow() {
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      let width = 0;
+      let height = 0;
+      let flakes = [];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = width < 600 ? 28 : 48;
+        flakes = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 1.6 + (i % 4) * 1.1,
+          speedY: 0.45 + (i % 5) * 0.22,
+          drift: (Math.random() - 0.5) * 0.35,
+          alpha: 0.45 + (i % 3) * 0.2
+        }));
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#ffffff";
+        for (const f of flakes) {
+          f.y += f.speedY;
+          f.x += f.drift;
+          if (f.y > height + 8) {
+            f.y = -8;
+            f.x = Math.random() * width;
+          }
+          if (f.x < -8) f.x = width + 8;
+          if (f.x > width + 8) f.x = -8;
+          ctx.globalAlpha = f.alpha;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      requestAnimationFrame(tick);
+    })();
+
+    const stage = document.getElementById("envelopesStage");
+    const overlay = document.getElementById("letterOverlay");
+    const closeBtn = document.getElementById("closeLetterBtn");
+    const backBtn = document.getElementById("backToEnvelopesBtn");
+    const resetBtn = document.getElementById("resetChoiceBtn");
+
+    const modalName = document.getElementById("modalName");
+    const modalRole = document.getElementById("modalRole");
+    const modalPhotoWrap = document.getElementById("modalPhotoWrap");
+    const modalPhoto = document.getElementById("modalPhoto");
+    const modalText = document.getElementById("modalText");
+
+    let launchTimer = null;
+
+    function getLocalSavedIndex() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) return null;
+        const idx = Number(raw);
+        return Number.isInteger(idx) && idx >= 0 && idx < GREETINGS.length ? idx : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveChoice(idx) {
+      try {
+        localStorage.setItem(STORAGE_KEY, String(idx));
+      } catch {}
+      if (hasBridge) {
+        window.vkBridge.send("VKWebAppStorageSet", {
+          key: STORAGE_KEY,
+          value: String(idx)
+        }).catch(() => {});
+      }
+    }
+
+    function clearChoice() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      if (hasBridge) {
+        window.vkBridge.send("VKWebAppStorageSet", {
+          key: STORAGE_KEY,
+          value: ""
+        }).catch(() => {});
+      }
+    }
+
+    function applyLockState(selectedIndex) {
+      const wraps = stage.querySelectorAll(".envelope-wrap");
+      wraps.forEach((wrap, i) => {
+        const isSelected = i === selectedIndex;
+        wrap.classList.toggle("is-selected", isSelected);
+        wrap.classList.toggle("is-locked", !DEMO_ALLOW_SWITCH && selectedIndex !== null && !isSelected);
+      });
+
+      closeBtn.style.display = DEMO_ALLOW_SWITCH ? "" : "none";
+      backBtn.style.display = DEMO_ALLOW_SWITCH ? "" : "none";
+    }
+
+    // Рендер конвертов
+    const stageFrag = document.createDocumentFragment();
+    GREETINGS.forEach((item, index) => {
+      const wrap = document.createElement("div");
+      wrap.className = "envelope-wrap";
+
+      const tilt = ((index % 2 === 0 ? 1 : -1) * (1 + (index % 3) * 0.55)).toFixed(1) + "deg";
+      const dur = (5.4 + (index % 4) * 0.85).toFixed(1) + "s";
+      const delay = (-index * 1.1).toFixed(1) + "s";
+      wrap.style.setProperty("--tilt", tilt);
+      wrap.style.setProperty("--dur", dur);
+      wrap.style.setProperty("--delay", delay);
+
+      wrap.innerHTML = `
+        <div class="envelope" role="button" tabindex="0" aria-label="Открыть письмо от ${escapeHtml(item.name)}">
+          <div class="envelope-body">
+            <div class="envelope-slip" aria-hidden="true"></div>
+            <div class="envelope-flap" aria-hidden="true"></div>
+            <div class="seal" aria-hidden="true">★</div>
+            <div class="envelope-label">
+              <div class="envelope-name">${escapeHtml(item.name)}</div>
+              <div class="envelope-role">${escapeHtml(item.role || "")}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const trigger = () => handleEnvelopeSelect(index, wrap, true);
+      wrap.querySelector(".envelope").addEventListener("click", trigger);
+      wrap.querySelector(".envelope").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          trigger();
+        }
+      });
+
+      stageFrag.appendChild(wrap);
+    });
+    stage.appendChild(stageFrag);
+
+    function fillModal(item) {
+      modalName.textContent = item.name;
+      modalRole.textContent = item.role || "";
+      modalText.textContent = item.text;
+
+      if (item.image && item.image.trim() !== "") {
+        modalPhoto.src = item.image;
+        modalPhoto.alt = item.name;
+        modalPhotoWrap.style.display = "block";
+      } else {
+        modalPhoto.removeAttribute("src");
+        modalPhotoWrap.style.display = "none";
+      }
+    }
+
+    function openOverlayImmediate(index) {
+      const item = GREETINGS[index];
+      if (!item) return;
+      fillModal(item);
+      document.body.classList.add("is-focus-mode");
+      overlay.classList.add("is-open");
+      overlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function handleEnvelopeSelect(index, wrapEl, withLaunchAnimation) {
+      const saved = getLocalSavedIndex();
+      if (!DEMO_ALLOW_SWITCH && saved !== null && saved !== index) {
+        return;
+      }
+
+      if (saved === null) {
+        saveChoice(index);
+      }
+      applyLockState(index);
+
+      if (!withLaunchAnimation) {
+        openOverlayImmediate(index);
+        return;
+      }
+
+      clearTimeout(launchTimer);
+      document.body.classList.add("is-focus-mode");
+      wrapEl.classList.add("is-launching");
+
+      launchTimer = setTimeout(() => {
+        wrapEl.classList.remove("is-launching");
+        openOverlayImmediate(index);
+      }, 480);
+    }
+
+    function closeOverlay() {
+      clearTimeout(launchTimer);
+      overlay.classList.remove("is-open");
+      overlay.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-focus-mode");
+      document.body.style.overflow = "";
+    }
+
+    closeBtn.addEventListener("click", closeOverlay);
+    backBtn.addEventListener("click", closeOverlay);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay && DEMO_ALLOW_SWITCH) closeOverlay();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("is-open") && DEMO_ALLOW_SWITCH) {
+        closeOverlay();
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clearChoice();
+      applyLockState(null);
+      closeOverlay();
+    });
+
+    // Восстановление выбора при загрузке
+    (async function restoreState() {
+      let saved = getLocalSavedIndex();
+      if (saved === null && hasBridge) {
+        try {
+          const res = await window.vkBridge.send("VKWebAppStorageGet", { keys: [STORAGE_KEY] });
+          const val = res?.keys?.[0]?.value;
+          if (val !== undefined && val !== "") {
+            const idx = Number(val);
+            if (Number.isInteger(idx) && idx >= 0 && idx < GREETINGS.length) {
+              saved = idx;
+              try { localStorage.setItem(STORAGE_KEY, String(idx)); } catch {}
+            }
+          }
+        } catch {}
+      }
+
+      applyLockState(saved);
+      if (saved !== null && !DEMO_ALLOW_SWITCH) {
+        openOverlayImmediate(saved);
+      }
+    })();
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
