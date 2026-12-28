@@ -607,6 +607,7 @@
     ];
 
     const STORAGE_KEY = "ny_read_envelopes_v3";
+    GREETINGS.forEach((g) => { if (g.image) new Image().src = g.image; });
     const THEMES = ["ice", "amber", "classic"];
     const ANIMS = ["anim-rise", "anim-slide-left", "anim-tilt-pop"];
     // =========================================================================
@@ -841,6 +842,7 @@
       letterText.textContent = item.text;
 
       if (item.image && item.image.trim() !== "") {
+        letterPhoto.removeAttribute("src");
         letterPhoto.src = item.image;
         letterPhoto.alt = item.name;
         letterPhotoBox.style.display = "block";
