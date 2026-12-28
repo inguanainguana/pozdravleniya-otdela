@@ -3,29 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>С Новым годом! Поздравления от нашего отдела</title>
+  <title>Поздравления от сотрудников ЦРСК</title>
   <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* Фон по второму референсу: мягкий персиково-кремовый -> ледяной сиренево-голубой */
       --bg-peach: #f3dfd3;
       --bg-mist: #e4dfec;
       --bg-ice: #cfd7f0;
 
-      /* Акценты: глубокая ель + новогодний красный + кремовая бумага */
-      --pine: #0f4c31;
-      --pine-soft: #2e5d48;
-      --red-deep: #7f0000;
-      --red-main: #a30b0b;
-      --red-bright: #c81d1d;
-      --cream: #f7ead1;
-      --paper: #fffdf9;
-      --gold: #d9a441;
-      --text-main: #2b1a18;
-      --text-muted: #5d5663;
+      --text-main: #2d3542;
+      --text-muted: #5c6678;
 
-      --shadow-card: 0 12px 26px rgba(34, 28, 56, 0.16);
-      --shadow-modal: 0 22px 54px rgba(24, 16, 40, 0.28);
+      --env-grey-light: #adb6c4;
+      --env-grey-mid: #8e99aa;
+      --env-grey-dark: #6f7a8c;
+
+      --btn-bg: #4b5a70;
+      --btn-hover: #3b4759;
+      --btn-text: #f7f9fc;
+
+      --card-cream: #f8f4ea;
+      --card-ink: #2f3a4f;
+      --shadow-card: 0 12px 24px rgba(34, 42, 58, 0.14);
+      --shadow-modal: 0 24px 60px rgba(22, 29, 44, 0.32);
     }
 
     * {
@@ -43,14 +44,13 @@
       color: var(--text-main);
       overflow-x: hidden;
       background:
-        radial-gradient(circle at 15% 12%, rgba(255, 244, 232, 0.85) 0%, transparent 45%),
-        radial-gradient(circle at 88% 82%, rgba(190, 206, 245, 0.7) 0%, transparent 48%),
+        radial-gradient(circle at 14% 12%, rgba(255, 245, 234, 0.9) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(164, 193, 232, 0.72) 0%, transparent 50%),
         linear-gradient(135deg, var(--bg-peach) 0%, var(--bg-mist) 52%, var(--bg-ice) 100%);
       -webkit-tap-highlight-color: transparent;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* Холст для плавного снега */
     #snowCanvas {
       position: fixed;
       inset: 0;
@@ -63,99 +63,96 @@
     .page-wrap {
       position: relative;
       z-index: 2;
-      max-width: 1040px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 56px;
-      transition: opacity 0.3s ease;
+      padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 84px;
     }
 
     header {
       text-align: center;
-      margin-bottom: 34px;
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      margin-bottom: 30px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
     body.is-focus-mode header {
       opacity: 0;
-      transform: translate3d(0, -14px, 0);
+      transform: translate3d(0, -12px, 0);
       pointer-events: none;
     }
 
     header h1 {
-      font-size: clamp(26px, 5vw, 40px);
-      font-weight: 700;
-      color: var(--pine);
-      margin-bottom: 10px;
-      letter-spacing: 0.3px;
+      font-size: clamp(25px, 4.8vw, 38px);
+      color: var(--text-main);
+      margin-bottom: 8px;
     }
 
     header p {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: clamp(14px, 2.4vw, 16px);
+      font-size: clamp(14px, 2.2vw, 16px);
       color: var(--text-muted);
-      max-width: 580px;
+      max-width: 640px;
       margin: 0 auto;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
-    .demo-bar {
-      margin-top: 14px;
-      display: none;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    body.is-demo .demo-bar {
-      display: flex;
-    }
-
-    .demo-reset-btn {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 12px;
-      padding: 6px 12px;
+    .progress-bar {
+      margin: 14px auto 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(15, 76, 49, 0.28);
-      background: rgba(255, 253, 249, 0.85);
-      color: var(--pine);
-      cursor: pointer;
+      background: rgba(255, 253, 249, 0.82);
+      border: 1px solid rgba(45, 53, 66, 0.14);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: var(--text-main);
     }
 
-    /* Сетка плавающих конвертов */
     .envelopes-stage {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 30px 22px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 26px 20px;
       align-items: center;
       justify-items: center;
     }
 
     @keyframes floatEnvelope {
       0%   { transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)); }
-      50%  { transform: translate3d(0, -9px, 0) rotate(calc(var(--tilt, 0deg) * -0.7)); }
+      50%  { transform: translate3d(0, -8px, 0) rotate(calc(var(--tilt, 0deg) * -0.7)); }
       100% { transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)); }
     }
 
     .envelope-wrap {
       width: 100%;
-      max-width: 245px;
+      max-width: 225px;
       will-change: transform, opacity;
       animation: floatEnvelope var(--dur, 5.8s) ease-in-out infinite;
       animation-delay: var(--delay, 0s);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
-    body.is-focus-mode .envelope-wrap:not(.is-launching) {
+    .envelope-wrap.is-dismissed {
+      display: none;
+    }
+
+    .envelope-wrap.is-vanishing {
+      animation: none;
       opacity: 0;
-      transform: translate3d(0, 18px, 0) scale(0.9);
+      transform: translate3d(0, -24px, 0) scale(0.72);
       pointer-events: none;
     }
 
-    /* Конверт */
+    body.is-focus-mode .envelope-wrap:not(.is-launching) {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.92);
+      pointer-events: none;
+    }
+
     .envelope {
       position: relative;
       width: 100%;
-      height: 156px;
+      height: 146px;
       perspective: 900px;
       cursor: pointer;
       user-select: none;
@@ -165,156 +162,126 @@
       position: relative;
       width: 100%;
       height: 100%;
-      background: linear-gradient(165deg, var(--red-main), var(--red-deep));
       border-radius: 10px;
+      background: linear-gradient(160deg, var(--env-grey-light), var(--env-grey-dark));
       box-shadow: var(--shadow-card);
-      border: 1px solid rgba(255, 240, 215, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 14px 12px;
-      text-align: center;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      transition: transform 0.25s ease;
+      transition: transform 0.22s ease;
     }
 
     .envelope:hover .envelope-body {
       transform: translate3d(0, -4px, 0) scale(1.03);
     }
 
-    /* Выезжающий из конверта лист (виден во время анимации открытия) */
     .envelope-slip {
       position: absolute;
-      left: 8%;
-      right: 8%;
+      left: 10%;
+      right: 10%;
       bottom: 14px;
-      height: 118px;
-      background: var(--paper);
-      border-radius: 6px;
-      border: 1px solid #ead8be;
+      height: 108px;
+      background: var(--card-cream);
+      border: 2px dashed rgba(47, 58, 79, 0.32);
+      border-radius: 8px;
       z-index: 1;
-      transform: translate3d(0, 28px, 0);
+      transform: translate3d(0, 26px, 0);
       opacity: 0;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, opacity 0.25s ease 0.16s;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, opacity 0.22s ease 0.14s;
     }
 
-    /* Клапан конверта с узорчатой подкладкой */
     .envelope-flap {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
-      height: 84px;
-      background: repeating-linear-gradient(
-        45deg,
-        var(--red-bright) 0 10px,
-        var(--cream) 10px 16px,
-        var(--red-deep) 16px 26px,
-        var(--cream) 26px 32px
-      );
+      height: 78px;
+      background: linear-gradient(180deg, #c6cedb, var(--env-grey-mid));
       clip-path: polygon(0 0, 100% 0, 50% 100%);
-      border-bottom: 3px solid var(--cream);
       transform-origin: top center;
       transform-style: preserve-3d;
       z-index: 3;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .envelope-flap::before {
-      content: "";
-      position: absolute;
-      inset: 0 4px 6px 4px;
-      background: linear-gradient(180deg, #b51212 0%, var(--red-main) 100%);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .seal {
-      position: absolute;
-      top: 56px;
-      left: 50%;
-      transform: translate3d(-50%, 0, 0);
-      width: 38px;
-      height: 38px;
+      position: relative;
+      z-index: 4;
+      margin-top: 26px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #f8e2a6, var(--gold) 65%, #9f6d1b);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      background: rgba(248, 244, 234, 0.92);
+      color: var(--card-ink);
+      box-shadow: 0 3px 10px rgba(34, 42, 58, 0.2);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--red-deep);
-      font-size: 17px;
-      z-index: 4;
+      font-size: 18px;
       transition: opacity 0.2s ease, transform 0.25s ease;
     }
 
-    .envelope-label {
-      position: relative;
-      z-index: 4;
-      color: #fff6e6;
-      margin-top: 18px;
-    }
-
-    .envelope-name {
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .envelope-role {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 11.5px;
-      color: #f4d8be;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Анимация нажатия -> сдвиг -> открытие клапана -> выезд письма */
     .envelope-wrap.is-launching {
       animation: none;
       z-index: 20;
       transform: translate3d(0, -14px, 0) scale(1.06);
     }
-
-    .envelope-wrap.is-launching .envelope-flap {
-      transform: rotateX(165deg);
-    }
-
-    .envelope-wrap.is-launching .seal {
-      opacity: 0;
-      transform: translate3d(-50%, -12px, 0) scale(0.7);
-    }
-
+    .envelope-wrap.is-launching .envelope-flap { transform: rotateX(165deg); }
+    .envelope-wrap.is-launching .seal { opacity: 0; }
     .envelope-wrap.is-launching .envelope-slip {
-      transform: translate3d(0, -56px, 0);
+      transform: translate3d(0, -54px, 0);
       opacity: 1;
     }
 
-    /* Блокировка остальных конвертов после выбора */
-    .envelope-wrap.is-locked {
-      opacity: 0.42;
-      pointer-events: none;
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+      margin: 12px auto 0;
+      max-width: 540px;
+      border-radius: 18px;
+      background: rgba(255, 253, 249, 0.84);
+      border: 2px dashed rgba(45, 53, 66, 0.22);
     }
 
-    .envelope-wrap.is-selected .envelope-body::after {
-      content: "Ваш конверт";
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 5;
+    .empty-state.is-visible {
+      display: block;
+    }
+
+    .empty-state h2 {
+      color: var(--text-main);
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #fff6e6;
-      color: var(--red-deep);
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.55;
+      margin-bottom: 20px;
     }
 
-    /* Полноэкранное / адаптивное окно письма */
+    .btn-action {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-action:hover {
+      background: var(--btn-hover);
+    }
+
+    /* Модальное окно письма — только крестик для закрытия */
     .letter-overlay {
       position: fixed;
       inset: 0;
@@ -323,10 +290,10 @@
       align-items: center;
       justify-content: center;
       padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
-      background: rgba(24, 28, 46, 0.56);
+      background: rgba(24, 32, 48, 0.62);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.28s ease;
     }
 
     .letter-overlay.is-open {
@@ -334,53 +301,56 @@
       pointer-events: auto;
     }
 
-    .letter-paper {
+    .letter-card {
       position: relative;
       width: 100%;
-      max-width: 620px;
+      max-width: 820px;
       max-height: 100%;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      background: var(--paper);
-      color: var(--text-main);
-      border-radius: 14px;
+      background: var(--card-cream);
+      color: var(--card-ink);
+      border-radius: 16px;
+      padding: 24px;
       box-shadow: var(--shadow-modal);
-      transform: translate3d(0, 72px, 0) scale(0.94);
+      border: 2px dashed rgba(47, 58, 79, 0.34);
       opacity: 0;
       will-change: transform, opacity;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-      padding-bottom: 24px;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
     }
 
-    .letter-overlay.is-open .letter-paper {
-      transform: translate3d(0, 0, 0) scale(1);
+    .letter-card.anim-rise { transform: translate3d(0, 72px, 0) rotate(-1.5deg) scale(0.95); }
+    .letter-card.anim-slide-left { transform: translate3d(90px, 24px, 0) rotate(2deg) scale(0.95); }
+    .letter-card.anim-tilt-pop { transform: translate3d(0, -42px, 0) rotate(2.5deg) scale(0.93); }
+
+    .letter-overlay.is-open .letter-card {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
       opacity: 1;
     }
 
-    .letter-top-border {
-      height: 54px;
-      width: 100%;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--red-main) 0 18px,
-        var(--red-deep) 18px 36px,
-        var(--cream) 36px 42px,
-        var(--red-bright) 42px 58px
-      );
-      clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+    .letter-card.theme-ice {
+      background: linear-gradient(180deg, #f8f3e3 0%, #eef4fa 100%);
+      border-color: rgba(105, 132, 166, 0.55);
+    }
+    .letter-card.theme-amber {
+      background: linear-gradient(180deg, #fdf3e2 0%, #fae4c3 100%);
+      border-color: rgba(176, 122, 66, 0.55);
+    }
+    .letter-card.theme-classic {
+      background: linear-gradient(180deg, #fffdf7 0%, #eef1f5 100%);
+      border-color: rgba(111, 122, 140, 0.55);
     }
 
     .close-btn {
       position: sticky;
-      top: 12px;
+      top: 0;
       float: right;
-      margin: -42px 12px 0 0;
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      border: 2px solid var(--cream);
-      background: var(--red-deep);
-      color: #fff;
+      border: 1px solid rgba(47, 58, 79, 0.24);
+      background: #ffffff;
+      color: var(--card-ink);
       font-size: 22px;
       line-height: 1;
       cursor: pointer;
@@ -390,133 +360,186 @@
       z-index: 10;
     }
 
-    .letter-inner {
-      padding: 14px clamp(18px, 4vw, 34px) 12px;
+    .letter-layout {
+      display: grid;
+      grid-template-columns: minmax(220px, 310px) 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 6px;
     }
 
-    .letter-greeting-title {
-      text-align: center;
-      font-size: clamp(22px, 4.5vw, 30px);
-      color: var(--pine);
-      font-style: italic;
+    .letter-layout.no-photo {
+      grid-template-columns: 1fr;
+    }
+
+    .letter-photo-box {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      padding: 8px;
+      border: 1px solid rgba(47, 58, 79, 0.16);
+      box-shadow: 0 8px 20px rgba(34, 42, 58, 0.12);
+      transform: rotate(-1.5deg);
+    }
+
+    .letter-photo-box img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .letter-content {
+      min-width: 0;
+    }
+
+    .letter-script-title {
+      font-family: "Caveat", "Segoe Script", cursive;
+      font-size: clamp(24px, 3.6vw, 34px);
+      line-height: 1.15;
+      color: var(--card-ink);
       margin-bottom: 6px;
     }
 
-    .letter-author {
-      text-align: center;
-      margin-bottom: 18px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
     .letter-author-name {
-      font-size: 17px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
       font-weight: 700;
       color: var(--text-main);
     }
 
     .letter-author-role {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 13px;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-bottom: 14px;
     }
 
-    .letter-photo-frame {
-      margin: 0 auto 20px;
-      max-width: 420px;
-      padding: 8px;
-      background: #fff;
-      border: 1px solid #ead8be;
-      border-radius: 10px;
-      display: none;
-    }
-
-    .letter-photo-frame img {
-      width: 100%;
-      max-height: 340px;
-      object-fit: cover;
-      border-radius: 6px;
-      display: block;
-    }
-
-    .letter-body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: clamp(15px, 2.5vw, 16.5px);
-      line-height: 30px;
-      color: var(--text-main);
+    .letter-text {
+      font-family: "Caveat", "Segoe Script", Georgia, serif;
+      font-size: clamp(19px, 2.5vw, 23px);
+      line-height: 1.55;
+      color: var(--card-ink);
       white-space: pre-line;
-      padding: 8px 10px 12px;
-      border-top: 1px dashed rgba(163, 11, 11, 0.24);
-      border-bottom: 1px dashed rgba(163, 11, 11, 0.24);
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px dashed rgba(47, 58, 79, 0.28);
     }
 
-    .letter-trees {
+    /* Спрайт маскота с диалоговым окном */
+    .mascot-widget {
+      position: fixed;
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 150;
       display: flex;
-      justify-content: space-between;
       align-items: flex-end;
-      padding: 14px 26px 0;
+      gap: 10px;
+      max-width: min(92vw, 430px);
+      transform: translate3d(0, 140%, 0);
+      opacity: 0;
       pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
     }
 
-    .tree-group {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
+    .mascot-widget.is-visible {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
     }
 
-    .back-btn-wrap {
-      text-align: center;
-      margin-top: 14px;
-    }
-
-    .back-btn {
+    .mascot-bubble {
+      position: relative;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid rgba(45, 53, 66, 0.16);
+      border-radius: 16px 16px 4px 16px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(24, 32, 48, 0.18);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--pine-soft), var(--pine));
-      color: #fff8eb;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 26px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      font-size: 13.5px;
+      line-height: 1.45;
+      flex: 1 1 auto;
     }
 
-    /* На маленьких экранах письмо занимает весь экран комфортно */
-    @media (max-width: 600px) {
+    .mascot-sprite {
+      width: clamp(72px, 18vw, 112px);
+      height: auto;
+      max-height: 132px;
+      object-fit: contain;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 8px 16px rgba(24, 32, 48, 0.22));
+      user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      .letter-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .letter-photo-box {
+        max-width: 300px;
+        margin: 0 auto;
+        transform: rotate(0deg);
+      }
+      .letter-photo-box img {
+        aspect-ratio: 4 / 3;
+        max-height: 240px;
+      }
+    }
+
+    @media (max-width: 560px) {
       .letter-overlay {
         padding: 0;
       }
-      .letter-paper {
+      .letter-card {
         height: 100%;
         max-height: 100%;
         border-radius: 0;
+        padding: 18px 16px 24px;
       }
       .envelopes-stage {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px 12px;
+        gap: 16px 12px;
       }
       .envelope {
-        height: 138px;
+        height: 128px;
       }
       .envelope-flap {
-        height: 72px;
+        height: 66px;
       }
       .seal {
-        top: 46px;
-        width: 34px;
-        height: 34px;
-        font-size: 15px;
+        margin-top: 20px;
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+      }
+      .mascot-widget {
+        right: 10px;
+        left: 10px;
+        max-width: none;
+      }
+      .mascot-bubble {
+        font-size: 13px;
+        padding: 10px 12px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .envelope-wrap {
-        animation: none;
-      }
-      .envelope-flap,
-      .envelope-slip,
-      .letter-paper {
-        transition: none;
-      }
+      .envelope-wrap, .mascot-widget { transition: none; animation: none; }
+      .envelope-flap, .envelope-slip, .letter-card { transition: none; }
+    }
+
+    .envelope-wrap.is-launching .envelope-body { overflow: visible; }
+    .envelope-wrap.is-launching .envelope-flap { z-index: 0; transition: transform 0.4s, z-index 0s 0.2s; }
+
+    @media (min-width: 721px) {
+      .mascot-widget { max-width: 560px; }
+      .mascot-sprite { width: 220px; max-height: 280px; }
+      .mascot-bubble { font-size: 16px; }
     }
   </style>
 </head>
@@ -526,110 +549,74 @@
   <div class="page-wrap">
     <header>
       <h1>С Новым годом!</h1>
-      <p>Выберите один конверт — он откроется, из него выйдет письмо с поздравлением от сотрудника нашего отдела.</p>
-      <div class="demo-bar">
-        <button class="demo-reset-btn" id="resetChoiceBtn" type="button">Сбросить выбор (только для теста)</button>
-      </div>
-    </header>
+      <p>Нажмите на конверт, чтобы развернуть письмо. После закрытия он исчезнет — откройте следующий.</p>
+         </header>
 
     <main id="envelopesStage" class="envelopes-stage"></main>
+
+    <section id="emptyState" class="empty-state" aria-live="polite">
+      <h2>Все конверты прочитаны!</h2>
+      <p>Вы открыли каждое поздравление. Спасибо, что были с нами в этом году!</p>
+      <button class="btn-action" id="resetAllBtn" type="button">Почитать заново</button>
+    </section>
   </div>
 
   <div id="letterOverlay" class="letter-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <article class="letter-paper">
-      <div class="letter-top-border"></div>
+    <article id="letterCard" class="letter-card theme-ice anim-rise">
       <button class="close-btn" id="closeLetterBtn" type="button" aria-label="Закрыть письмо">&times;</button>
 
-      <div class="letter-inner">
-        <div class="letter-greeting-title">С Новым годом!</div>
-
-        <div class="letter-author">
-          <div class="letter-author-name" id="modalName"></div>
-          <div class="letter-author-role" id="modalRole"></div>
+      <div id="letterLayout" class="letter-layout">
+        <div class="letter-photo-box" id="letterPhotoBox">
+          <img id="letterPhoto" src="" alt="Фотография или открытка" loading="lazy" decoding="async" />
         </div>
 
-        <div class="letter-photo-frame" id="modalPhotoWrap">
-          <img id="modalPhoto" src="" alt="Фотография или открытка сотрудника" loading="lazy" decoding="async" />
+        <div class="letter-content">
+          <div class="letter-script-title" id="letterTitle">С Новым годом!</div>
+          <div class="letter-author-name" id="letterName"></div>
+          <div class="letter-author-role" id="letterRole"></div>
+          <div class="letter-text" id="letterText"></div>
         </div>
-
-        <div class="letter-body" id="modalText"></div>
-      </div>
-
-      <div class="letter-trees" aria-hidden="true">
-        <div class="tree-group">
-          <svg width="54" height="70" viewBox="0 0 60 76">
-            <rect x="26" y="60" width="8" height="14" fill="#d9c3a5"/>
-            <polygon points="30,4 6,62 54,62" fill="#0f4c31"/>
-            <path d="M22,22 L38,22 M17,36 L43,36 M12,50 L48,50" stroke="#f7ead1" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <svg width="34" height="46" viewBox="0 0 40 54">
-            <rect x="17" y="42" width="6" height="10" fill="#d9c3a5"/>
-            <polygon points="20,4 4,44 36,44" fill="#a30b0b"/>
-            <circle cx="20" cy="20" r="2.2" fill="#f7ead1"/>
-            <circle cx="14" cy="34" r="2.2" fill="#f7ead1"/>
-            <circle cx="26" cy="32" r="2.2" fill="#f7ead1"/>
-          </svg>
-        </div>
-        <svg width="48" height="64" viewBox="0 0 54 70">
-          <rect x="23" y="54" width="8" height="14" fill="#d9c3a5"/>
-          <polygon points="27,4 5,56 49,56" fill="#0f4c31"/>
-          <path d="M18,22 L36,22 M13,36 L41,36 M9,48 L45,48" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <div class="back-btn-wrap">
-        <button class="back-btn" id="backToEnvelopesBtn" type="button">Вернуться к конвертам</button>
       </div>
     </article>
   </div>
 
+  <!-- Спрайт маскота с диалоговым окном -->
+  <aside id="mascotWidget" class="mascot-widget" aria-live="polite">
+    <div class="mascot-bubble" id="mascotBubble"></div>
+    <img id="mascotSprite" class="mascot-sprite" src="images/mascot.png" alt="Маскот" />
+  </aside>
+
   <script>
     // =========================================================================
-    // 1. СПИСОК ПОЗДРАВЛЕНИЙ — МЕНЯЙТЕ ТОЛЬКО ЭТОТ МАССИВ
+    // 1. СПИСОК ПОЗДРАВЛЕНИЙ И НАСТРОЙКИ МАСКОТА
     // =========================================================================
+    const MASCOT_IMAGE = "images/mascot.png";
+    const MASCOT_INTRO_TEXT = "Привет! Нажимайте на конверты — внутри спрятаны отдельные поздравления для вас~";
+    const MASCOT_DONE_TEXT = "Всё! Вы прочитали все поздравления";
+
     const GREETINGS = [
-      {
-        name: "Анна Петрова",
-        role: "Специалист отдела",
-        image: "images/default.jpg",
-        text: "Дорогие друзья!\nПусть Новый год принесёт тепло в каждый дом, вдохновение для новых дел и много поводов для искренних улыбок. Спасибо, что вы с нами!"
-      },
-      {
-        name: "Иван Смирнов",
-        role: "Ведущий методист",
-        image: "images/ivan.jpg",
-        text: "С наступающим Новым годом! Желаю крепкого здоровья, уютных зимних вечеров и исполнения самых заветных желаний."
-      },
-      {
-        name: "Мария Соколова",
-        role: "Пресс-служба",
-        image: "",
-        text: "Пусть каждый день нового года будет похож на маленькое чудо, а рядом всегда будут те, кто поддерживает и согревает!"
-      },
-      {
-        name: "Дмитрий Волков",
-        role: "Координатор проектов",
-        image: "images/dmitry.jpg",
-        text: "Желаю ярких событий, смелых идей и лёгкого воплощения всех планов. С праздником вас и ваших близких!"
-      }
+      {"id": "savinyh", "name": "Савиных Елена", "role": "Руководитель Центра развития воспитательных технологий", "image": "images/savinyh.jpg", "theme": "ice", "text": "Новый год — волшебная пора. В эту ночь мы верим, что все наши желания сбудутся, надеемся на чудо, хотим поменять жизнь и даем себе обещания. Поэтому мечтайте, загадывайте желания и пусть все исполнится! С Новым 2027 годом!"},
+      {"id": "kulinich", "name": "Кулинич Татьяна", "role": "Методист Центра развития воспитательных технологий", "image": "images/kulinich.jpg", "theme": "amber", "text": "Пусть жизнь в наступающем 2027 году будет яркой и наполненной интересными событиями. А каждое решение приведет к счастливому будущему. С Новым годом!"},
+      {"id": "surkova", "name": "Суркова Светлана", "role": "Педагог-организатор Центра развития воспитательных технологий", "image": "images/surkova.jpg", "theme": "classic", "text": "В Новом году ждите чудес и пусть они непременно придут к вам в виде успеха, достатка и здоровья."},
+      {"id": "ustinova", "name": "Устинова Ирина", "role": "Методист Центра развития воспитательных технологий", "image": "images/ustinova.jpg", "theme": "ice", "text": "С Наступающим Новым годом! Пусть он будет ярким, счастливым и полным приятных сюрпризов!"},
+      {"id": "popyrina", "name": "Попырина Наталия", "role": "Руководитель Информационного центра гражданских инициатив", "image": "images/popyrina.jpg", "theme": "amber", "text": "С наступающим! Пусть новый год будет полон маленьких радостей: горячего чая в холодный вечер, искренних слов, тихих счастливых минут и поводов сказать «как здорово, что всё так сложилось». Пусть всё хорошее обязательно случается."},
+      {"id": "yunko", "name": "Юнко Инна", "role": "Видеограф", "image": "images/yunko.jpg", "theme": "classic", "text": "С Новым годом! Желаю, чтобы в 2027-м хватило места, времени и сил на всё то крутое, что не вместилось в этот год!"},
+      {"id": "faustova", "name": "Фаустова Екатерина", "role": "Педагог-организатор, сотрудник Регионального штаба #МЫВМЕСТЕ", "image": "images/faustova.jpg", "theme": "ice", "text": "Желаю, чтобы Вселенная подкидывала вам не испытания, а бонусы. И пусть новый год будет как хороший пароль: сложным только для ваших проблем"},
+      {"id": "tonu", "name": "Тону Юлия", "role": "Сотрудник Регионального штаба #МЫВМЕСТЕ", "image": "images/tonu.jpg", "theme": "amber", "text": "С Новым годом! 🎄\nПусть в новом году будет больше уютных вечеров, вкусного чая, любимых людей рядом и поводов улыбаться просто так. Пусть всё плохое останется за дверью, а хорошее заходит без стука. Счастья тебе и тепла! ✨🤍"},
+      {"id": "komogorova", "name": "Комогорова Инга", "role": "Специалист по связям с общественностью", "image": "images/komogorova.jpg", "theme": "classic", "text": "С наступающим Новым годом! 🎄 Пусть все контрольные, отчеты и прочие прелести жизни останутся в старом году, а новый принесет только позитив, новые знания (которые легко усваиваются!) и отличное настроение!"}
     ];
 
-    // true — на время показа руководительнице можно переоткрывать разные конверты
-    // false — жёсткий режим: один пользователь открывает только один конверт
-    const DEMO_ALLOW_SWITCH = true;
-    const STORAGE_KEY = "ny_department_opened_envelope_v1";
+    const STORAGE_KEY = "ny_read_envelopes_v3";
+    const THEMES = ["ice", "amber", "classic"];
+    const ANIMS = ["anim-rise", "anim-slide-left", "anim-tilt-pop"];
     // =========================================================================
-
-    if (DEMO_ALLOW_SWITCH) {
-      document.body.classList.add("is-demo");
-    }
 
     const hasBridge = Boolean(window.vkBridge && typeof window.vkBridge.send === "function");
     if (hasBridge) {
       window.vkBridge.send("VKWebAppInit").catch(() => {});
     }
 
-    // Плавный снегопад на canvas
+    // Плавный снег на canvas
     (function initSnow() {
       const canvas = document.getElementById("snowCanvas");
       const ctx = canvas.getContext("2d");
@@ -648,27 +635,27 @@
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = width < 600 ? 28 : 48;
+        const count = width < 600 ? 26 : 44;
         flakes = Array.from({ length: count }, (_, i) => ({
           x: Math.random() * width,
           y: Math.random() * height,
-          r: 1.6 + (i % 4) * 1.1,
-          speedY: 0.45 + (i % 5) * 0.22,
-          drift: (Math.random() - 0.5) * 0.35,
-          alpha: 0.45 + (i % 3) * 0.2
+          r: 1.5 + (i % 4) * 1.05,
+          speedY: 0.42 + (i % 5) * 0.2,
+          drift: (Math.random() - 0.5) * 0.32,
+          alpha: 0.42 + (i % 3) * 0.2
         }));
       }
 
-      function tick() {
+      let last = 0;
+      function tick(now) {
+        const k = last ? Math.min((now - last) / 16.7, 3) : 1;
+        last = now;
         ctx.clearRect(0, 0, width, height);
         ctx.fillStyle = "#ffffff";
         for (const f of flakes) {
-          f.y += f.speedY;
-          f.x += f.drift;
-          if (f.y > height + 8) {
-            f.y = -8;
-            f.x = Math.random() * width;
-          }
+          f.y += f.speedY * k;
+          f.x += f.drift * k;
+          if (f.y > height + 8) { f.y = -8; f.x = Math.random() * width; }
           if (f.x < -8) f.x = width + 8;
           if (f.x > width + 8) f.x = -8;
           ctx.globalAlpha = f.alpha;
@@ -685,71 +672,110 @@
     })();
 
     const stage = document.getElementById("envelopesStage");
+    const emptyState = document.getElementById("emptyState");
+    const progressBar = document.getElementById("progressBar");
     const overlay = document.getElementById("letterOverlay");
+    const letterCard = document.getElementById("letterCard");
+    const letterLayout = document.getElementById("letterLayout");
+    const letterPhotoBox = document.getElementById("letterPhotoBox");
+    const letterPhoto = document.getElementById("letterPhoto");
+    const letterTitle = document.getElementById("letterTitle");
+    const letterName = document.getElementById("letterName");
+    const letterRole = document.getElementById("letterRole");
+    const letterText = document.getElementById("letterText");
     const closeBtn = document.getElementById("closeLetterBtn");
-    const backBtn = document.getElementById("backToEnvelopesBtn");
-    const resetBtn = document.getElementById("resetChoiceBtn");
+    letterPhoto.addEventListener("error", () => {
+      letterPhotoBox.style.display = "none";
+      letterLayout.classList.add("no-photo");
+    });
+    const resetAllBtn = document.getElementById("resetAllBtn");
 
-    const modalName = document.getElementById("modalName");
-    const modalRole = document.getElementById("modalRole");
-    const modalPhotoWrap = document.getElementById("modalPhotoWrap");
-    const modalPhoto = document.getElementById("modalPhoto");
-    const modalText = document.getElementById("modalText");
+    const mascotWidget = document.getElementById("mascotWidget");
+    const mascotBubble = document.getElementById("mascotBubble");
+    const mascotSprite = document.getElementById("mascotSprite");
+    mascotSprite.src = MASCOT_IMAGE;
+    mascotSprite.addEventListener("error", () => {
+      mascotBroken = true;
+      mascotSprite.style.display = "none";
+    });
 
+    let readSet = new Set();
+    let activeIndex = null;
     let launchTimer = null;
+    let mascotHideTimer = null;
+    let mascotBroken = false;
+    let wasReset = false;
 
-    function getLocalSavedIndex() {
+    function showMascot(text, autoHideMs) {
+      clearTimeout(mascotHideTimer);
+      mascotBubble.textContent = text;
+      mascotSprite.style.display = mascotBroken ? "none" : "";
+      mascotWidget.classList.add("is-visible");
+      if (autoHideMs) {
+        mascotHideTimer = setTimeout(() => {
+          mascotWidget.classList.remove("is-visible");
+        }, autoHideMs);
+      }
+    }
+
+    function hideMascot() {
+      clearTimeout(mascotHideTimer);
+      mascotWidget.classList.remove("is-visible");
+    }
+
+    function isKnownId(id) {
+      return GREETINGS.some((g) => g.id === id);
+    }
+
+    function loadReadSet() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw === null) return null;
-        const idx = Number(raw);
-        return Number.isInteger(idx) && idx >= 0 && idx < GREETINGS.length ? idx : null;
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return new Set();
+        return new Set(arr.filter(isKnownId));
       } catch {
-        return null;
+        return new Set();
       }
     }
 
-    function saveChoice(idx) {
+    function saveReadSet() {
+      const arr = Array.from(readSet);
       try {
-        localStorage.setItem(STORAGE_KEY, String(idx));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
       } catch {}
       if (hasBridge) {
         window.vkBridge.send("VKWebAppStorageSet", {
           key: STORAGE_KEY,
-          value: String(idx)
+          value: JSON.stringify(arr)
         }).catch(() => {});
       }
     }
 
-    function clearChoice() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {}
-      if (hasBridge) {
-        window.vkBridge.send("VKWebAppStorageSet", {
-          key: STORAGE_KEY,
-          value: ""
-        }).catch(() => {});
-      }
-    }
-
-    function applyLockState(selectedIndex) {
+    function syncStageState(triggerDoneMascot) {
       const wraps = stage.querySelectorAll(".envelope-wrap");
-      wraps.forEach((wrap, i) => {
-        const isSelected = i === selectedIndex;
-        wrap.classList.toggle("is-selected", isSelected);
-        wrap.classList.toggle("is-locked", !DEMO_ALLOW_SWITCH && selectedIndex !== null && !isSelected);
+      wraps.forEach((wrap) => {
+        const i = Number(wrap.dataset.index);
+        const isRead = readSet.has(GREETINGS[i].id);
+        wrap.classList.toggle("is-dismissed", isRead && !wrap.classList.contains("is-vanishing"));
       });
 
-      closeBtn.style.display = DEMO_ALLOW_SWITCH ? "" : "none";
-      backBtn.style.display = DEMO_ALLOW_SWITCH ? "" : "none";
+      const allRead = GREETINGS.length > 0 && readSet.size >= GREETINGS.length;
+      emptyState.classList.toggle("is-visible", allRead);
+
+      if (allRead && triggerDoneMascot) {
+        showMascot(MASCOT_DONE_TEXT, 0);
+      } else if (!allRead && triggerDoneMascot) {
+        hideMascot();
+      }
     }
 
-    // Рендер конвертов
-    const stageFrag = document.createDocumentFragment();
+    // Рендер серых конвертов без имён на лицевой стороне
+    const frag = document.createDocumentFragment();
     GREETINGS.forEach((item, index) => {
       const wrap = document.createElement("div");
       wrap.className = "envelope-wrap";
+      wrap.dataset.index = String(index);
 
       const tilt = ((index % 2 === 0 ? 1 : -1) * (1 + (index % 3) * 0.55)).toFixed(1) + "deg";
       const dur = (5.4 + (index % 4) * 0.85).toFixed(1) + "s";
@@ -759,139 +785,153 @@
       wrap.style.setProperty("--delay", delay);
 
       wrap.innerHTML = `
-        <div class="envelope" role="button" tabindex="0" aria-label="Открыть письмо от ${escapeHtml(item.name)}">
+        <div class="envelope" role="button" tabindex="0" aria-label="Открыть конверт ${index + 1}">
           <div class="envelope-body">
             <div class="envelope-slip" aria-hidden="true"></div>
             <div class="envelope-flap" aria-hidden="true"></div>
-            <div class="seal" aria-hidden="true">★</div>
-            <div class="envelope-label">
-              <div class="envelope-name">${escapeHtml(item.name)}</div>
-              <div class="envelope-role">${escapeHtml(item.role || "")}</div>
-            </div>
+            <div class="seal" aria-hidden="true">✉</div>
           </div>
         </div>
       `;
 
-      const trigger = () => handleEnvelopeSelect(index, wrap, true);
-      wrap.querySelector(".envelope").addEventListener("click", trigger);
+      const openHandler = () => startOpenEnvelope(index, wrap);
+      wrap.querySelector(".envelope").addEventListener("click", openHandler);
       wrap.querySelector(".envelope").addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          trigger();
+          openHandler();
         }
       });
 
-      stageFrag.appendChild(wrap);
+      frag.appendChild(wrap);
     });
-    stage.appendChild(stageFrag);
-
-    function fillModal(item) {
-      modalName.textContent = item.name;
-      modalRole.textContent = item.role || "";
-      modalText.textContent = item.text;
-
-      if (item.image && item.image.trim() !== "") {
-        modalPhoto.src = item.image;
-        modalPhoto.alt = item.name;
-        modalPhotoWrap.style.display = "block";
-      } else {
-        modalPhoto.removeAttribute("src");
-        modalPhotoWrap.style.display = "none";
-      }
+    const cards = Array.from(frag.children);
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
     }
+    stage.append(...cards);
 
-    function openOverlayImmediate(index) {
-      const item = GREETINGS[index];
-      if (!item) return;
-      fillModal(item);
-      document.body.classList.add("is-focus-mode");
-      overlay.classList.add("is-open");
-      overlay.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-    }
-
-    function handleEnvelopeSelect(index, wrapEl, withLaunchAnimation) {
-      const saved = getLocalSavedIndex();
-      if (!DEMO_ALLOW_SWITCH && saved !== null && saved !== index) {
-        return;
-      }
-
-      if (saved === null) {
-        saveChoice(index);
-      }
-      applyLockState(index);
-
-      if (!withLaunchAnimation) {
-        openOverlayImmediate(index);
-        return;
-      }
-
+    function startOpenEnvelope(index, wrapEl) {
+      if (activeIndex !== null || readSet.has(GREETINGS[index].id)) return;
+      hideMascot();
+      activeIndex = index;
       clearTimeout(launchTimer);
+
       document.body.classList.add("is-focus-mode");
       wrapEl.classList.add("is-launching");
 
       launchTimer = setTimeout(() => {
         wrapEl.classList.remove("is-launching");
-        openOverlayImmediate(index);
-      }, 480);
+        showLetterModal(index);
+      }, 600);
     }
 
-    function closeOverlay() {
+    function showLetterModal(index) {
+      const item = GREETINGS[index];
+      if (!item) return;
+
+      const theme = THEMES.includes(item.theme) ? item.theme : THEMES[index % THEMES.length];
+      const anim = ANIMS[index % ANIMS.length];
+
+      letterCard.className = `letter-card theme-${theme} ${anim}`;
+      letterTitle.textContent = item.title || "С Новым годом!";
+      letterName.textContent = item.name;
+      letterRole.textContent = item.role || "";
+      letterText.textContent = item.text;
+
+      if (item.image && item.image.trim() !== "") {
+        letterPhoto.src = item.image;
+        letterPhoto.alt = item.name;
+        letterPhotoBox.style.display = "block";
+        letterLayout.classList.remove("no-photo");
+      } else {
+        letterPhoto.removeAttribute("src");
+        letterPhotoBox.style.display = "none";
+        letterLayout.classList.add("no-photo");
+      }
+
+      overlay.classList.add("is-open");
+      overlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      closeBtn.focus({ preventScroll: true });
+    }
+
+    function finishAndDismissLetter() {
       clearTimeout(launchTimer);
+      const idx = activeIndex;
+      activeIndex = null;
+
       overlay.classList.remove("is-open");
       overlay.setAttribute("aria-hidden", "true");
       document.body.classList.remove("is-focus-mode");
       document.body.style.overflow = "";
+
+      if (idx !== null) {
+        readSet.add(GREETINGS[idx].id);
+        saveReadSet();
+
+        const wrap = stage.querySelector(`.envelope-wrap[data-index="${idx}"]`);
+        if (wrap) {
+          wrap.classList.add("is-vanishing");
+          setTimeout(() => {
+            wrap.classList.remove("is-vanishing");
+            syncStageState(true);
+          }, 340);
+        } else {
+          syncStageState(true);
+        }
+      }
     }
 
-    closeBtn.addEventListener("click", closeOverlay);
-    backBtn.addEventListener("click", closeOverlay);
+    function resetProgress() {
+      clearTimeout(launchTimer);
+      activeIndex = null;
+      readSet = new Set();
+      wasReset = true;
+      saveReadSet();
+      overlay.classList.remove("is-open");
+      overlay.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-focus-mode");
+      document.body.style.overflow = "";
+      syncStageState(false);
+      showMascot(MASCOT_INTRO_TEXT, 4800);
+    }
+
+    closeBtn.addEventListener("click", finishAndDismissLetter);
+    resetAllBtn.addEventListener("click", resetProgress);
+
     overlay.addEventListener("click", (e) => {
-      if (e.target === overlay && DEMO_ALLOW_SWITCH) closeOverlay();
+      if (e.target === overlay) finishAndDismissLetter();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && overlay.classList.contains("is-open") && DEMO_ALLOW_SWITCH) {
-        closeOverlay();
+      if (e.key === "Escape" && overlay.classList.contains("is-open")) {
+        finishAndDismissLetter();
       }
     });
 
-    resetBtn.addEventListener("click", () => {
-      clearChoice();
-      applyLockState(null);
-      closeOverlay();
-    });
-
-    // Восстановление выбора при загрузке
-    (async function restoreState() {
-      let saved = getLocalSavedIndex();
-      if (saved === null && hasBridge) {
-        try {
-          const res = await window.vkBridge.send("VKWebAppStorageGet", { keys: [STORAGE_KEY] });
-          const val = res?.keys?.[0]?.value;
-          if (val !== undefined && val !== "") {
-            const idx = Number(val);
-            if (Number.isInteger(idx) && idx >= 0 && idx < GREETINGS.length) {
-              saved = idx;
-              try { localStorage.setItem(STORAGE_KEY, String(idx)); } catch {}
-            }
-          }
-        } catch {}
+    (async function init() {
+      // сначала показываем локальный прогресс, не дожидаясь VK
+      readSet = loadReadSet();
+      syncStageState(false);
+      if (GREETINGS.length > 0 && readSet.size >= GREETINGS.length) {
+        showMascot(MASCOT_DONE_TEXT, 0);
+      } else {
+        setTimeout(() => {
+          if (activeIndex === null) showMascot(MASCOT_INTRO_TEXT, 4800);
+        }, 350);
       }
 
-      applyLockState(saved);
-      if (saved !== null && !DEMO_ALLOW_SWITCH) {
-        openOverlayImmediate(saved);
-      }
+      if (!hasBridge) return;
+      try {
+        const res = await window.vkBridge.send("VKWebAppStorageGet", { keys: [STORAGE_KEY] });
+        const arr = JSON.parse(res?.keys?.[0]?.value || "[]");
+        if (wasReset || !Array.isArray(arr)) return;
+        arr.filter(isKnownId).forEach((id) => readSet.add(id));
+        saveReadSet();
+        syncStageState(readSet.size >= GREETINGS.length && activeIndex === null);
+      } catch {}
     })();
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
   </script>
 </body>
 </html>
