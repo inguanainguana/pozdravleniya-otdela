@@ -541,6 +541,21 @@
       .mascot-sprite { width: 220px; max-height: 280px; }
       .mascot-bubble { font-size: 16px; }
     }
+    /* одинаковая рамка, фото видно целиком */
+.letter-photo-box img {
+  height: 320px;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+/* на телефоне крестик слева, подальше от кнопок ВК */
+@media (max-width: 560px) {
+  .close-btn {
+    float: none;
+    margin-bottom: 12px;
+  }
+}
   </style>
 </head>
 <body>
